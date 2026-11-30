@@ -1,0 +1,18 @@
+# Build
+target/
+*.class
+
+# Локални настройки и пароли – никога не се качват
+local.properties
+.env
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Логове и временни файлове
+logs/
+*.log
+.DS_Store
+Thumbs.db
