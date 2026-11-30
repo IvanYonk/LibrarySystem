@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="bg">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Библиотека</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Вход и публичен формуляр -->
+  <section id="auth-screen" class="auth" hidden>
+    <div class="auth-card">
+      <h1 class="brand">📚 Библиотека</h1>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-auth-tab="login" type="button">Вход</button>
+        <button class="tab" data-auth-tab="apply" type="button">Заявление за читателски профил</button>
+      </div>
+
+      <form id="login-form" class="form">
+        <label>Имейл <input name="email" type="email" autocomplete="username" required></label>
+        <label>Парола <input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="btn primary" type="submit">Вход</button>
+        <p class="hint">Демо: admin@library.bg / Admin12345! · operator@library.bg / Operator123! · reader@library.bg / Reader12345!</p>
+      </form>
+
+      <form id="apply-form" class="form" hidden>
+        <label>Име и фамилия <input name="fullName" required maxlength="150"></label>
+        <label>Имейл <input name="email" type="email" required maxlength="120"></label>
+        <label>Телефон <input name="phone" maxlength="30"></label>
+        <label>Съобщение <textarea name="message" rows="3" maxlength="1000"></textarea></label>
+        <button class="btn primary" type="submit">Изпрати заявление</button>
+        <p class="hint">Операторът ще прегледа заявлението и ще ви предаде начална парола лично.</p>
+      </form>
+      <div id="auth-message" class="message" hidden></div>
+    </div>
+  </section>
+
+  <!-- Приложение след вход -->
+  <div id="app-screen" class="app" hidden>
+    <header class="topbar">
+      <span class="brand">📚 Библиотека</span>
+      <span class="spacer"></span>
+      <button id="bell" class="bell" type="button" title="Известия">🔔 <span id="bell-count" class="badge" hidden></span></button>
+      <span id="me" class="me"></span>
+      <button id="logout" class="btn ghost" type="button">Изход</button>
+    </header>
+    <nav id="nav" class="nav"></nav>
+    <main id="view" class="view"></main>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <dialog id="dialog"><div id="dialog-body"></div></dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

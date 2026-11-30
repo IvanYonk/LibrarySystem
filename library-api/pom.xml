@@ -110,7 +110,7 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
-                    <mainClass>bg.tuvarna.library.api.LibraryApplication</mainClass>
+                    <mainClass>bg.tuvarna.library.LibraryApplication</mainClass>
                 </configuration>
             </plugin>
         </plugins>
