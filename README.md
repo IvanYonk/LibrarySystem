@@ -4,7 +4,7 @@
 справки, известия и AI препоръки.
 
 **Технологии:** Java 21 · Spring Boot 4.2 · Spring Security · Spring Data JPA (Hibernate 7) ·
-MS SQL Server · Flyway · Log4j2 · Swagger (springdoc) · JUnit 5 · HTML/CSS/JavaScript.
+PostgreSQL · Flyway · Log4j2 · Swagger (springdoc) · JUnit 5 · HTML/CSS/JavaScript.
 
 **Архитектура:** Clean Architecture в четири Maven модула (подробно в [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)).
 
@@ -14,17 +14,16 @@ MS SQL Server · Flyway · Log4j2 · Swagger (springdoc) · JUnit 5 · HTML/CSS/
 
 ### База данни
 
-1. Нужен е MS SQL Server с включен **SQL Server authentication** (mixed mode) и TCP.
-2. Изпълнете [database/00_create_database.sql](database/00_create_database.sql). Скриптът създава базите
-   `LibraryDb` и `LibraryDb_Test` и login `library_app`:
-   ```powershell
-   sqlcmd -S localhost\OFFICEVARNA -E -f 65001 -i database\00_create_database.sql -v AppPassword="<парола>"
+1. Нужен е работещ PostgreSQL на `localhost:5432` с UTF-8 кодировка.
+2. Изпълнете [database/00_create_database.sql](database/00_create_database.sql) като администратор.
+   Скриптът създава базите `LibraryDb`, `LibraryDb_Test` и потребителя `library_app`:
+   ```sh
+   psql -U postgres -v AppPassword='<парола>' -f database/00_create_database.sql
    ```
-   Може и от SSMS: **Query → SQLCMD Mode**, задайте паролата на реда `:setvar` и изпълнете.
 3. Копирайте `local.properties.example` като `local.properties` в корена на проекта и попълнете
    паролата. `local.properties` е в `.gitignore` и **не се качва в GitHub**.
 
-Таблиците, изгледите и процедурите **не се създават ръчно**. Създава ги Flyway при първото
+Таблиците, изгледите и функциите **не се създават ръчно**. Създава ги Flyway при първото
 стартиране (виж [раздел 4](#4-база-данни-и-миграции)).
 
 ### IntelliJ IDEA
@@ -62,7 +61,7 @@ MS SQL Server · Flyway · Log4j2 · Swagger (springdoc) · JUnit 5 · HTML/CSS/
 library-system/
 ├── library-domain/          Domain: обекти и бизнес правила (чиста Java)
 ├── library-application/     Application: use cases, портове, DTO-та, мапъри
-├── library-infrastructure/  Infrastructure: JPA, SQL Server, Flyway, одит, BCrypt, AI модел
+├── library-infrastructure/  Infrastructure: JPA, PostgreSQL, Flyway, одит, BCrypt, AI модел
 │   └── src/main/resources/
 │       ├── db/migration/    SQL скриптове (таблици, изгледи, процедури)
 │       └── ai/training.csv  обучаващи данни за AI модела
@@ -84,11 +83,11 @@ library-system/
 | `V1__create_tables.sql` | таблици, ключове, ограничения, индекси |
 | `R__vw_reader_rating.sql` | изглед – рейтинг на читателите |
 | `R__vw_inventory_summary.sql` | изглед – обобщение на фонда |
-| `R__sp_overdue_loans.sql` | процедура – просрочени книги |
-| `R__sp_archive_candidates.sql` | процедура – стари издания за архив |
+| `R__sp_overdue_loans.sql` | функция – просрочени книги |
+| `R__sp_archive_candidates.sql` | функция – стари издания за архив |
 
 * `V<номер>__` се изпълнява **веднъж**. Промяна на схемата = **нов файл** (`V2__...`). Вече изпълнен файл не се редактира.
-* `R__` се изпълнява наново при всяка промяна на файла (`CREATE OR ALTER`).
+* `R__` се изпълнява наново при всяка промяна на файла (`CREATE OR REPLACE`).
 * Изпълнението става автоматично при стартиране. Историята е в таблица `flyway_schema_history`.
 * Hibernate е с `ddl-auto=validate`: само проверява, че entity класовете съответстват на таблиците.
 
@@ -105,7 +104,7 @@ library-system/
 | Unit тестове на бизнес правилата | library-domain | 25 |
 | Функционални тестове на use case-ите (in-memory портове) | library-application | 19 |
 | Тестове на AI модела | library-infrastructure | 7 |
-| Интеграционни тестове (HTTP + Security + SQL Server) | library-api | 15 |
+| Интеграционни тестове (HTTP + Security + PostgreSQL) | library-api | 15 |
 
 Интеграционните тестове ползват базата `LibraryDb_Test` и я изчистват преди всеки тест.
 Резултати: [docs/TESTS.md](docs/TESTS.md).

@@ -1,6 +1,6 @@
 # Копирайте този файл като local.properties (в корена на проекта) и попълнете паролата.
 # local.properties е в .gitignore и не се качва в GitHub.
-LIBRARY_DB_URL=jdbc:sqlserver://localhost;instanceName=OFFICEVARNA;databaseName=LibraryDb;encrypt=true;trustServerCertificate=true
-LIBRARY_TEST_DB_URL=jdbc:sqlserver://localhost;instanceName=OFFICEVARNA;databaseName=LibraryDb_Test;encrypt=true;trustServerCertificate=true
+LIBRARY_DB_URL=jdbc:postgresql://localhost:5432/LibraryDb
+LIBRARY_TEST_DB_URL=jdbc:postgresql://localhost:5432/LibraryDb_Test
 LIBRARY_DB_USER=library_app
 LIBRARY_DB_PASSWORD=

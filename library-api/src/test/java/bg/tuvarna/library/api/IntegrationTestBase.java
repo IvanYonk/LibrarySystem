@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
- * Основа за интеграционните тестове: цялото Spring приложение + истинския MS SQL Server
+ * Основа за интеграционните тестове: цялото Spring приложение + истинския PostgreSQL
  * (база LibraryDb_Test). HTTP заявките минават през MockMvc, Spring Security и всички слоеве.
  */
 @SpringBootTest
@@ -48,7 +48,7 @@ public abstract class IntegrationTestBase {
     void resetDatabase() {
         for (String table : new String[] {"notifications", "audit_events", "loans", "registrations", "copies", "books",
             "accounts"}) {
-            jdbc.execute("DELETE FROM dbo." + table);
+            jdbc.execute("DELETE FROM public." + table);
         }
         accountService.ensureInitialAdmin("admin@library.bg", "Администратор", "Admin12345!");
         admin = accountService.register("Администратор 2", "admin2@library.bg", "Admin12345!", Role.ADMIN, "test");
@@ -71,6 +71,6 @@ public abstract class IntegrationTestBase {
     }
 
     protected Long copyId(String inventoryNumber) {
-        return jdbc.queryForObject("SELECT id FROM dbo.copies WHERE inventory_number = ?", Long.class, inventoryNumber);
+        return jdbc.queryForObject("SELECT id FROM public.copies WHERE inventory_number = ?", Long.class, inventoryNumber);
     }
 }

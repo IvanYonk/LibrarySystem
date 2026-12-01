@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     Infrastructure слой: реализации на портовете от application –
-    JPA (Hibernate) към MS SQL Server, Flyway миграции, BCrypt, одит с Log4j2,
+    JPA (Hibernate) към PostgreSQL, Flyway миграции, BCrypt, одит с Log4j2,
     AI класификатор.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -49,13 +49,13 @@
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
-            <artifactId>flyway-sqlserver</artifactId>
+            <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
-        <!-- MS SQL Server JDBC драйвер -->
+        <!-- PostgreSQL JDBC драйвер -->
         <dependency>
-            <groupId>com.microsoft.sqlserver</groupId>
-            <artifactId>mssql-jdbc</artifactId>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
         </dependency>
 
         <!-- Само BCrypt хеширането от Spring Security -->

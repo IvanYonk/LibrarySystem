@@ -32,7 +32,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.MediaType;
 
-/** Интеграционни тестове на основните сценарии срещу MS SQL Server. */
+/** Интеграционни тестове на основните сценарии срещу PostgreSQL. */
 class LibraryFlowIntegrationTest extends IntegrationTestBase {
 
     @Autowired
@@ -205,7 +205,7 @@ class LibraryFlowIntegrationTest extends IntegrationTestBase {
         pool.shutdown();
 
         assertThat(winners).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM dbo.loans WHERE returned_at IS NULL", Integer.class))
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM public.loans WHERE returned_at IS NULL", Integer.class))
             .isEqualTo(1);
     }
 

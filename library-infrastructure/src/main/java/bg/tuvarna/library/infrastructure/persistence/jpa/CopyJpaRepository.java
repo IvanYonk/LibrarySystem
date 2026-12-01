@@ -16,7 +16,7 @@ public interface CopyJpaRepository extends JpaRepository<CopyEntity, Long> {
 
     List<CopyEntity> findByBookIdIn(Collection<Long> bookIds);
 
-    /** PESSIMISTIC_WRITE → в SQL Server: SELECT ... WITH (UPDLOCK, HOLDLOCK, ROWLOCK). */
+    /** PESSIMISTIC_WRITE → в PostgreSQL: SELECT ... FOR UPDATE. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from CopyEntity c where c.id = :id")
     Optional<CopyEntity> lockById(@Param("id") Long id);

@@ -29,7 +29,7 @@ Use case-ите се изпълняват върху in-memory реализац�
 
 ## Интеграционни тестове – library-api (15)
 
-Цялото приложение срещу **MS SQL Server** (база `LibraryDb_Test`): HTTP заявки през MockMvc,
+Цялото приложение срещу **PostgreSQL** (база `LibraryDb_Test`): HTTP заявки през MockMvc,
 Spring Security, use case-и, JPA, Flyway схема, SQL изгледи и процедури.
 
 | Клас | Сценарии |

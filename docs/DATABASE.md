@@ -1,4 +1,4 @@
-# База данни (MS SQL Server)
+# База данни (PostgreSQL)
 
 Схемата се създава от Flyway: `library-infrastructure/src/main/resources/db/migration`.
 
@@ -16,27 +16,27 @@ erDiagram
 
     accounts {
         bigint id PK
-        nvarchar email UK
-        nvarchar password_hash
-        nvarchar full_name
-        nvarchar user_role "ADMIN | OPERATOR | READER"
-        bit active
+        varchar email UK
+        varchar password_hash
+        varchar full_name
+        varchar user_role "ADMIN | OPERATOR | READER"
+        boolean active
         date approved_at
     }
     books {
         bigint id PK
-        nvarchar title
-        nvarchar author
-        nvarchar genre
+        varchar title
+        varchar author
+        varchar genre
         int publication_year
-        nvarchar description
+        varchar description
     }
     copies {
         bigint id PK
         bigint book_id FK
-        nvarchar inventory_number UK
-        nvarchar copy_state "AVAILABLE | ARCHIVED | DISCARDED"
-        nvarchar copy_condition "GOOD | WORN | DAMAGED"
+        varchar inventory_number UK
+        varchar copy_state "AVAILABLE | ARCHIVED | DISCARDED"
+        varchar copy_condition "GOOD | WORN | DAMAGED"
         bigint version
     }
     loans {
@@ -44,40 +44,40 @@ erDiagram
         bigint copy_id FK
         bigint reader_id FK
         bigint operator_id FK
-        nvarchar loan_mode "HOME | READING_ROOM"
+        varchar loan_mode "HOME | READING_ROOM"
         date borrowed_at
         date due_date
         date returned_at
-        nvarchar return_condition
+        varchar return_condition
     }
     registrations {
         bigint id PK
-        nvarchar full_name
-        nvarchar email
-        nvarchar phone
-        nvarchar message
-        nvarchar status "PENDING | APPROVED | REJECTED"
-        datetime2 submitted_at
-        datetime2 reviewed_at
+        varchar full_name
+        varchar email
+        varchar phone
+        varchar message
+        varchar status "PENDING | APPROVED | REJECTED"
+        timestamp submitted_at
+        timestamp reviewed_at
         bigint reviewer_id FK
         bigint reader_id FK
-        nvarchar rejection_reason
+        varchar rejection_reason
     }
     notifications {
         bigint id PK
         bigint recipient_id FK
-        nvarchar notification_type
-        nvarchar event_key
-        nvarchar message
-        datetime2 created_at
-        bit seen
+        varchar notification_type
+        varchar event_key
+        varchar message
+        timestamp created_at
+        boolean seen
     }
     audit_events {
         bigint id PK
-        nvarchar actor
-        nvarchar action
-        nvarchar target
-        datetime2 created_at
+        varchar actor
+        varchar action
+        varchar target
+        timestamp created_at
     }
 ```
 
@@ -93,21 +93,21 @@ erDiagram
 | `notifications` | Известия до потребители | `UNIQUE (recipient_id, event_key)` – без дублиране |
 | `audit_events` | Одит на действията | индекс по `created_at` |
 
-## Изгледи и процедури
+## Изгледи и функции
 
 | Обект | Вид | Използва се в |
 |---|---|---|
-| `dbo.vw_reader_rating` | изглед | Справка „Рейтинг на читателите“: 100 − 20 × закъснели заемания; лоялен при ≥ 60 |
-| `dbo.vw_inventory_summary` | изглед | Табло: брой заглавия и екземпляри по състояние |
-| `dbo.sp_overdue_loans @as_of` | процедура | Справка „Просрочени“ и автоматичните известия |
-| `dbo.sp_archive_candidates @as_of, @years` | процедура | Справка „За архивиране“ и известията за архив |
+| `public.vw_reader_rating` | изглед | Справка „Рейтинг на читателите“: 100 − 20 × закъснели заемания; лоялен при ≥ 60 |
+| `public.vw_inventory_summary` | изглед | Табло: брой заглавия и екземпляри по състояние |
+| `public.sp_overdue_loans(as_of)` | функция | Справка „Просрочени“ и автоматичните известия |
+| `public.sp_archive_candidates(as_of, years)` | функция | Справка „За архивиране“ и известията за архив |
 
-Примери в SSMS:
+Примери в psql:
 
 ```sql
-SELECT * FROM dbo.vw_reader_rating ORDER BY score DESC;
-EXEC dbo.sp_overdue_loans @as_of = '2026-12-31';
-EXEC dbo.sp_archive_candidates @as_of = '2026-11-30', @years = 20;
+SELECT * FROM public.vw_reader_rating ORDER BY score DESC;
+SELECT * FROM public.sp_overdue_loans(DATE '2026-12-31');
+SELECT * FROM public.sp_archive_candidates(DATE '2026-11-30', 20);
 ```
 
 ## Концептуален модел (Чен) – същности и връзки

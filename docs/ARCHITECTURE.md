@@ -30,14 +30,14 @@ flowchart LR
     API --> APP
     APP --> DOM
     INF -.реализира портовете.-> APP
-    INF --> DB[(MS SQL Server)]
+    INF --> DB[(PostgreSQL)]
 ```
 
 | Модул | Отговорност | Аналог в .NET |
 |---|---|---|
 | **library-domain** | Обекти от предметната област (`Book`, `Copy`, `Loan`, `Account`, `Registration`, `Notification`) и бизнес правилата им. Без външни библиотеки. | `Domain` проект |
 | **library-application** | Use cases (`LendingService`, `CatalogService`…), **портове** (интерфейси към базата, AI, одита), DTO-та и мапъри. Проверка на правата (`Actor`). | `Application` проект (MediatR handlers, interfaces, DTOs) |
-| **library-infrastructure** | Реализации на портовете: JPA/Hibernate към SQL Server, Flyway миграции, SQL изгледи и процедури, BCrypt, одит, AI класификатор. | `Infrastructure` проект (EF Core, repositories) |
+| **library-infrastructure** | Реализации на портовете: JPA/Hibernate към PostgreSQL, Flyway миграции, SQL изгледи и процедури, BCrypt, одит, AI класификатор. | `Infrastructure` проект (EF Core, repositories) |
 | **library-api** | REST контролери, Spring Security, Swagger, уеб интерфейс, `main()` и регистрация на зависимостите (DI). | `WebApi` проект (`Program.cs`, Controllers) |
 
 ## Модули на системата (функционални)
@@ -76,14 +76,14 @@ sequenceDiagram
     participant S as LendingService
     participant R as Репозитории (JPA)
     participant L as Loan (domain)
-    participant DB as SQL Server
+    participant DB as PostgreSQL
 
     Op->>UI: Инв. №, читател, „Вкъщи“
     UI->>Sec: POST /api/loans (+ сесия, CSRF)
     Sec->>C: роля OPERATOR ✔
     C->>S: borrow(actor, BorrowRequest)
-    S->>R: заключи екземпляра (UPDLOCK)
-    R->>DB: SELECT ... WITH (UPDLOCK, HOLDLOCK)
+    S->>R: заключи екземпляра (FOR UPDATE)
+    R->>DB: SELECT ... FOR UPDATE
     S->>R: заключи читателя, провери просрочия и брой изнесени
     S->>L: Loan.open(...) – бизнес правила
     L-->>S: нов Loan или DomainException
@@ -104,7 +104,7 @@ sequenceDiagram
 ## Едновременен достъп
 
 1. **Заключване на ред:** при заемане и връщане екземплярът и читателят се четат с `PESSIMISTIC_WRITE`
-   (в SQL Server: `UPDLOCK, HOLDLOCK`). Втората заявка изчаква първата.
+   (в PostgreSQL: `SELECT … FOR UPDATE`). Втората заявка изчаква първата.
 2. **Ограничение в базата:** филтриран уникален индекс `UX_loans_active_copy ON loans(copy_id) WHERE returned_at IS NULL`.
    Дори при грешка в кода базата не допуска два активни заема на един екземпляр.
 3. **Оптимистично заключване:** `@Version` на екземплярите.

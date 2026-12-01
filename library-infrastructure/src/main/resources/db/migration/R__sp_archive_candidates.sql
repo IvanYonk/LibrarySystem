@@ -1,25 +1,13 @@
-/*
-    Съхранена процедура: екземпляри от стари издания, които още са в основния фонд
-    и трябва да бъдат архивирани (след това се ползват само в читалня).
-
-    Пример в SSMS:  EXEC dbo.sp_archive_candidates @as_of = '2026-11-30', @years = 20;
-*/
-CREATE OR ALTER PROCEDURE dbo.sp_archive_candidates
-    @as_of DATE,
-    @years INT
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    SELECT
-        c.id               AS copy_id,
-        c.inventory_number,
-        b.title            AS book_title,
-        b.publication_year
-    FROM dbo.copies c
-    JOIN dbo.books  b ON b.id = c.book_id
-    WHERE c.copy_state = N'AVAILABLE'
-      AND YEAR(@as_of) - b.publication_year >= @years
+-- Екземпляри от стари издания за архивиране.
+CREATE OR REPLACE FUNCTION public.sp_archive_candidates(as_of DATE, years INTEGER)
+RETURNS TABLE (
+    copy_id BIGINT, inventory_number VARCHAR, book_title VARCHAR, publication_year INTEGER
+)
+LANGUAGE SQL STABLE AS $$
+    SELECT c.id, c.inventory_number, b.title, b.publication_year
+    FROM public.copies c
+    JOIN public.books b ON b.id = c.book_id
+    WHERE c.copy_state = 'AVAILABLE'
+      AND EXTRACT(YEAR FROM as_of) - b.publication_year >= years
     ORDER BY b.publication_year, c.inventory_number;
-END
-GO
+$$;

@@ -28,7 +28,7 @@ public class SqlReportQueries implements ReportQueries {
     public List<ReaderRatingDto> readerRatings() {
         return jdbc.query("""
                 SELECT reader_id, full_name, email, total_loans, late_loans, active_loans, score, loyal
-                FROM dbo.vw_reader_rating
+                FROM public.vw_reader_rating
                 ORDER BY score DESC, full_name
                 """,
             (rs, i) -> new ReaderRatingDto(
@@ -45,7 +45,7 @@ public class SqlReportQueries implements ReportQueries {
 
     @Override
     public List<OverdueLoanDto> overdueLoans(LocalDate asOf) {
-        return jdbc.query("EXEC dbo.sp_overdue_loans @as_of = ?",
+        return jdbc.query("SELECT * FROM public.sp_overdue_loans(?)",
             (rs, i) -> new OverdueLoanDto(
                 rs.getLong("loan_id"),
                 rs.getLong("reader_id"),
@@ -60,7 +60,7 @@ public class SqlReportQueries implements ReportQueries {
 
     @Override
     public List<ArchiveCandidateDto> archiveCandidates(LocalDate asOf, int archiveAfterYears) {
-        return jdbc.query("EXEC dbo.sp_archive_candidates @as_of = ?, @years = ?",
+        return jdbc.query("SELECT * FROM public.sp_archive_candidates(?, ?)",
             (rs, i) -> new ArchiveCandidateDto(
                 rs.getLong("copy_id"),
                 rs.getString("inventory_number"),
@@ -74,7 +74,7 @@ public class SqlReportQueries implements ReportQueries {
     public InventorySummaryDto inventorySummary() {
         return jdbc.queryForObject("""
                 SELECT books, copies, available, on_loan, archived, discarded, damaged
-                FROM dbo.vw_inventory_summary
+                FROM public.vw_inventory_summary
                 """,
             (rs, i) -> new InventorySummaryDto(
                 rs.getInt("books"),

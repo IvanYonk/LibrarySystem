@@ -7,7 +7,7 @@
 
     R__ (repeatable) скрипт: Flyway го изпълнява наново при всяка промяна на файла.
 */
-CREATE OR ALTER VIEW dbo.vw_reader_rating
+CREATE OR REPLACE VIEW public.vw_reader_rating
 AS
 WITH stats AS (
     SELECT
@@ -16,13 +16,13 @@ WITH stats AS (
         a.email,
         COUNT(l.id)  AS total_loans,
         SUM(CASE WHEN l.id IS NOT NULL
-                  AND COALESCE(l.returned_at, CAST(SYSDATETIME() AS DATE)) > l.due_date
+                  AND COALESCE(l.returned_at, CURRENT_DATE) > l.due_date
                  THEN 1 ELSE 0 END) AS late_loans,
         SUM(CASE WHEN l.id IS NOT NULL AND l.returned_at IS NULL THEN 1 ELSE 0 END) AS active_loans
-    FROM dbo.accounts a
-    LEFT JOIN dbo.loans l ON l.reader_id = a.id
-    WHERE a.user_role = N'READER'
-      AND a.active = 1
+    FROM public.accounts a
+    LEFT JOIN public.loans l ON l.reader_id = a.id
+    WHERE a.user_role = 'READER'
+      AND a.active = TRUE
     GROUP BY a.id, a.full_name, a.email
 )
 SELECT
@@ -33,7 +33,6 @@ SELECT
     late_loans,
     active_loans,
     score,
-    CAST(CASE WHEN score >= 60 THEN 1 ELSE 0 END AS BIT) AS loyal
+    (score >= 60) AS loyal
 FROM stats
-CROSS APPLY (SELECT CASE WHEN 100 - 20 * late_loans < 0 THEN 0 ELSE 100 - 20 * late_loans END AS score) s;
-GO
+CROSS JOIN LATERAL (SELECT CASE WHEN 100 - 20 * late_loans < 0 THEN 0 ELSE 100 - 20 * late_loans END AS score) s;
